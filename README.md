@@ -94,6 +94,45 @@ On Windows:
 chatbot.exe
 ```
 
+## Telegram Bot
+
+The same C++ rules also answer questions on Telegram. A small Python script (`telegram_bot.py`) receives messages from Telegram, passes each one to the C++ bot running in **pipe mode**, and sends the reply back.
+
+```text
+Telegram  <->  telegram_bot.py  <->  chatbot_pipe (C++ rules)
+```
+
+`src/pipe_main.cpp` is a second entry point: it reads one question per line from standard input and prints only the answer, one line per question.
+
+### 1. Create the bot
+
+In Telegram, open **@BotFather**, send `/newbot`, and choose a name and a username ending in `bot`. BotFather gives you a **token**. Keep it secret: do not commit it or put it in any file.
+
+### 2. Build the pipe mode
+
+```bash
+g++ -std=c++17 -Iinclude src/pipe_main.cpp src/Chatbot.cpp src/Rules.cpp src/TextCleaner.cpp -o chatbot_pipe
+```
+
+Quick check:
+
+```bash
+echo "Երբ են խաղերը" | ./chatbot_pipe
+```
+
+### 3. Run the Telegram bot
+
+Requires Python 3 (no extra packages).
+
+```bash
+export TELEGRAM_TOKEN="your-token-from-botfather"
+python3 telegram_bot.py
+```
+
+The bot answers while the script is running. Press `Ctrl+C` to stop it. Telegram's `/start` and `/help` commands are answered with the greeting and the help text.
+
+After changing `Rules.cpp`, rebuild `chatbot_pipe` and restart the script.
+
 ## Usage
 
 Run the application and type your questions in Armenian. The chatbot processes the input, matches it against predefined rules, and returns the corresponding response.
